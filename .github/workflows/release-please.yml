@@ -1,0 +1,60 @@
+name: release-please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      # Opens/updates a release PR from Conventional Commits. Merging it tags vX.Y.Z and creates the GitHub release.
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          # A PAT (or GitHub App token) lets CI run on the release PR; GITHUB_TOKEN works but PRs it opens don't trigger workflows.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Publishes to PyPI with trusted publishing (OIDC): no API token is stored in GitHub.
+  # One-time setup on pypi.org: add a (pending) trusted publisher for project "mulla-payments",
+  # owner kaykorw, repository mulla-python-sdk, workflow release-please.yml, environment pypi.
+  publish:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/mulla-payments/
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e ".[dev]"
+      - run: pytest
+      - name: Check the tag matches the package version
+        run: |
+          version=$(python -c "import mulla; print(mulla.__version__)")
+          test "v$version" = "${{ needs.release-please.outputs.tag_name }}"
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Attach the distributions to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" dist/* --clobber
