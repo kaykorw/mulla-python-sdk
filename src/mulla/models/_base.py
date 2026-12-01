@@ -99,12 +99,6 @@ def _relation_id(d: Mapping[str, Any], key: str) -> str | None:
 
 
 class BaseModel:
-    """Template Method: subclasses map ``raw`` API fields onto typed attributes in ``_hydrate``.
-
-    The raw API data stays readable by key, so ``charge["reference"]``, ``charge.get("x")`` and
-    fields the SDK does not know yet always work. ``to_dict()`` returns the raw data.
-    """
-
     raw: dict[str, Any]
 
     def __init__(self, data: Mapping[str, Any] | None = None) -> None:
@@ -112,7 +106,7 @@ class BaseModel:
         self._hydrate(self.raw)
 
     def _hydrate(self, d: Mapping[str, Any]) -> None:
-        """Overridden by each model."""
+        pass
 
     def _set(self, **values: Any) -> None:
         for name, value in values.items():
@@ -149,8 +143,6 @@ class BaseModel:
 
 
 class MullaObject(BaseModel):
-    """A generic API object (banks, countries, messages...). Fields are attributes and keys."""
-
     def __getattr__(self, name: str) -> Any:
         raw = object.__getattribute__(self, "raw")
         if name in raw:

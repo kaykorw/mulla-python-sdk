@@ -1,12 +1,3 @@
-"""Framework-independent webhook endpoint core: verify, skip duplicates, run listeners, pick the status.
-
-Wrap it in a few lines for any framework (see the README for Flask, Django and FastAPI)::
-
-    processor = WebhookProcessor(secret, on={"charge.success": handle_paid})
-    result = processor.process(request.get_data(), request.headers)
-    return result.body, result.status
-"""
-
 from __future__ import annotations
 
 import inspect

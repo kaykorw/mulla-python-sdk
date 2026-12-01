@@ -39,8 +39,6 @@ class _PayoutCalls:
 
 
 class PayoutsService(_PayoutCalls, SyncService):
-    """Send money from your Mulla balance to a mobile money wallet."""
-
     def initiate(
         self,
         params: CreatePayoutParams | None = None,
@@ -115,8 +113,6 @@ class _RechargeCalls:
 
 
 class RechargesService(_RechargeCalls, SyncService):
-    """Top up your Mulla balance from a mobile money wallet."""
-
     def initiate(
         self,
         params: InitiateRechargeParams | None = None,

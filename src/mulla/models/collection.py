@@ -1,9 +1,3 @@
-"""Iterator: list results page through automatically.
-
-``for charge in client.charges.list():`` walks every page, fetching the next one only when needed.
-``page.data`` is the current page only.
-"""
-
 from __future__ import annotations
 
 import math
@@ -23,7 +17,6 @@ def _int(value: Any, default: int) -> int:
 
 
 def _page_info(model: type[T], response: Any) -> tuple[list[T], int, int, int, int]:
-    """Parses ``{data, total, page, limit, total_pages}`` or a bare JSON list."""
     if isinstance(response, list):
         items = [model(item) for item in response if isinstance(item, Mapping)]
         return items, len(items), 1, max(1, len(items)), 1
@@ -105,7 +98,6 @@ class Collection(_PageBase[T]):
         return self._fetch(self.page + 1)
 
     def __iter__(self) -> Iterator[T]:
-        """Every item on every page, loading pages lazily."""
         page: Collection[T] | None = self
         while page is not None:
             yield from page.data
@@ -151,7 +143,7 @@ class AsyncCollection(_PageBase[T]):
         return await self._fetch(self.page + 1)
 
     def __iter__(self) -> Iterator[T]:
-        """Items on this page only (use ``async for`` to walk every page)."""
+        """Items on this page only: use ``async for`` to walk every page."""
         return iter(self.data)
 
     async def __aiter__(self) -> AsyncIterator[T]:

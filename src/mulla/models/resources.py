@@ -1,5 +1,3 @@
-"""Typed API resources. Every attribute is optional: the API may omit fields."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -31,8 +29,6 @@ from ._base import (
 
 
 class Charge(BaseModel):
-    """A mobile money charge. Final once ``SUCCESSFUL``, ``FAILED`` or ``EXPIRED``."""
-
     id: str | None
     reference: str | None
     amount: Number | None
@@ -89,7 +85,7 @@ class Charge(BaseModel):
 
 
 class CheckoutSession(BaseModel):
-    """A hosted checkout. Redirect the customer to ``checkout_url`` (returned on create only)."""
+    """``checkout_url`` and ``token`` are only returned on create."""
 
     id: str | None
     charge: str | None
@@ -283,8 +279,6 @@ class PaymentTransaction(BaseModel):
 
 
 class PaymentInitiation(BaseModel):
-    """Returned by ``invoices.pay``: the payment started and what to tell the customer."""
-
     payment: PaymentTransaction | None
     message: str | None
     instructions: str | None

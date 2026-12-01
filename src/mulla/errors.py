@@ -1,23 +1,3 @@
-"""Exceptions raised by the SDK.
-
-Everything derives from :class:`MullaError`. API errors derive from :class:`ApiError` and are
-specific per status code, so you can ``except NotFoundError`` instead of checking codes::
-
-    MullaError
-    ├── InvalidArgumentError         bad SDK input, raised before any request
-    ├── SignatureVerificationError   webhook signature or payload is invalid
-    ├── APIConnectionError           network failure, timeout (request_may_have_been_sent tells you if it was sent)
-    └── ApiError                     the API answered with an error status
-        ├── InvalidRequestError      400
-        ├── AuthenticationError      401
-        ├── PermissionDeniedError    403 (required_scope for API_KEY_SCOPE_DENIED)
-        ├── NotFoundError            404
-        ├── ConflictError            409
-        │   └── IdempotencyError     409 with an IDEMPOTENCY_KEY_* error code
-        ├── RateLimitError           429 (retry_after)
-        └── ApiServerError           5xx
-"""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
@@ -62,27 +42,22 @@ HINTS: dict[str, str] = {
 
 
 class MullaError(Exception):
-    """Base class for every error the SDK raises."""
-
     @property
     def message(self) -> str:
         return str(self.args[0]) if self.args else ""
 
 
 class InvalidArgumentError(MullaError, ValueError):
-    """Invalid SDK input (bad option, missing parameter, malformed key). Raised before any request."""
+    pass
 
 
 class SignatureVerificationError(MullaError):
-    """The webhook signature, timestamp or payload is invalid. Respond with HTTP 400."""
+    pass
 
 
 class APIConnectionError(MullaError):
-    """The request failed before a response arrived (DNS, TLS, refused connection, timeout).
-
-    ``request_may_have_been_sent`` is ``False`` when the SDK knows the request never reached Mulla,
-    so it is always safe to retry. When ``True``, retry writes with the same idempotency key.
-    """
+    """``request_may_have_been_sent`` is False when the request certainly never reached Mulla,
+    so a retry can never create a duplicate."""
 
     def __init__(self, message: str, *, request_may_have_been_sent: bool = True) -> None:
         super().__init__(message)
@@ -90,11 +65,6 @@ class APIConnectionError(MullaError):
 
 
 class ApiError(MullaError):
-    """The API answered with an error status.
-
-    ``str(error)`` is the server's message as sent. ``hint`` says how to fix it when the SDK knows.
-    """
-
     def __init__(
         self,
         message: str,
@@ -127,43 +97,39 @@ class ApiError(MullaError):
 
 
 class InvalidRequestError(ApiError):
-    """400: a parameter is missing or invalid (``VALIDATION_FAILED``)."""
+    pass
 
 
 class AuthenticationError(ApiError):
-    """401: the API key is missing, invalid, expired or for the other environment."""
+    pass
 
 
 class PermissionDeniedError(ApiError):
-    """403: the key lacks a scope, the IP is not allowed, or the merchant is under review."""
-
     def __init__(self, message: str, *, required_scope: str | None = None, **kwargs: Any) -> None:
         super().__init__(message, **kwargs)
         self.required_scope = required_scope
 
 
 class NotFoundError(ApiError):
-    """404: the resource does not exist, or belongs to another merchant or environment."""
+    pass
 
 
 class ConflictError(ApiError):
-    """409: the request conflicts with the resource's current state."""
+    pass
 
 
 class IdempotencyError(ConflictError):
-    """409: the idempotency key was already used with a different request."""
+    pass
 
 
 class RateLimitError(ApiError):
-    """429: too many requests. ``retry_after`` is the wait in seconds when the server says."""
-
     def __init__(self, message: str, *, retry_after: int | None = None, **kwargs: Any) -> None:
         super().__init__(message, **kwargs)
         self.retry_after = retry_after
 
 
 class ApiServerError(ApiError):
-    """5xx: a server-side error. Safe to retry reads; retry writes with the same idempotency key."""
+    pass
 
 
 def _is_numeric(value: object) -> bool:
@@ -194,7 +160,6 @@ def _required_scope(body: dict[str, Any] | None) -> str | None:
 
 
 def error_from_response(response: Response) -> ApiError:
-    """Factory: turns an error response into the most specific :class:`ApiError` subclass."""
     status = response.status_code
     decoded = response.json_or_none()
     body: dict[str, Any] | None = decoded if isinstance(decoded, dict) else None

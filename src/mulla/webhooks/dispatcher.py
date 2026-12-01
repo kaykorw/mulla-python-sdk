@@ -1,5 +1,3 @@
-"""Observer: register listeners per event type, then dispatch verified events to them."""
-
 from __future__ import annotations
 
 import inspect
@@ -13,15 +11,6 @@ _ANY = "*"
 
 
 class EventDispatcher:
-    """::
-
-    dispatcher = EventDispatcher()
-    dispatcher.on("charge.success", lambda event: mark_paid(event.object_id()))
-    dispatcher.on_any(log_event)
-    dispatcher.dispatch(event)          # sync listeners
-    await dispatcher.dispatch_async(event)  # sync or async listeners
-    """
-
     def __init__(self) -> None:
         self._listeners: dict[str, list[Listener]] = {}
 
@@ -46,7 +35,6 @@ class EventDispatcher:
         return [*self._listeners.get(event.type, []), *self._listeners.get(_ANY, [])]
 
     def dispatch(self, event: Event) -> int:
-        """Calls the type's listeners, then the catch-all ones. Returns how many ran."""
         listeners = self._for(event)
         for listener in listeners:
             result = listener(event)

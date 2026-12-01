@@ -1,6 +1,4 @@
-"""Template Method: services describe each API call once as a ``Call``; the sync and async base
-classes run it. Resource services are therefore thin, and sync/async behaviour can never drift.
-"""
+"""Each API call is described once as a ``Call``; the sync and async services only run it, so they cannot drift."""
 
 from __future__ import annotations
 

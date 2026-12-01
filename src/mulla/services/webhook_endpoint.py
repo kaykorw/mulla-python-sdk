@@ -11,8 +11,6 @@ from ._base import AsyncService, Call, SyncService, merge, model_parser
 
 
 class _WebhookEndpointCalls:
-    """Your account's single webhook endpoint (no scope needed)."""
-
     SCOPE: ClassVar[ApiScope | None] = None
 
     def _create(
@@ -84,7 +82,6 @@ class WebhookEndpointService(_WebhookEndpointCalls, SyncService):
         return self._run(self._rotate_secret(options))
 
     def test(self, *, options: RequestOptionsInput = None) -> WebhookTestResult:
-        """Sends a signed ``webhook.test`` event to your endpoint and reports how it answered."""
         return self._run(self._test(options))
 
 

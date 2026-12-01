@@ -8,8 +8,6 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Response:
-    """An HTTP response. Header names are lower-case."""
-
     status_code: int
     headers: Mapping[str, str] = field(default_factory=dict)
     body: bytes = b""
@@ -29,7 +27,6 @@ class Response:
         return self.headers.get(name.lower())
 
     def json(self) -> Any:
-        """Decoded JSON body. Raises ``ValueError`` when the body is not JSON."""
         return json.loads(self.body.decode("utf-8")) if self.body.strip() else None
 
     def json_or_none(self) -> Any:

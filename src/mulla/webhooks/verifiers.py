@@ -28,8 +28,6 @@ def _hmac(secret: str, message: bytes) -> str:
 
 
 class V1SignatureVerifier:
-    """``x-webhook-signature``: hex HMAC-SHA512 of the raw body. What Mulla sends today."""
-
     HEADER = "x-webhook-signature"
 
     @staticmethod
@@ -46,10 +44,7 @@ class V1SignatureVerifier:
 
 
 class V2SignatureVerifier:
-    """``x-webhook-timestamp`` + ``x-webhook-signature-v2``: HMAC-SHA512 of ``"{timestamp}.{body}"``.
-
-    Rejects deliveries older or newer than ``tolerance_seconds`` (replay protection; 0 disables).
-    """
+    """Signs ``"{timestamp}.{body}"``; rejects deliveries outside ``tolerance_seconds`` (0 disables)."""
 
     SIGNATURE_HEADER = "x-webhook-signature-v2"
     TIMESTAMP_HEADER = "x-webhook-timestamp"

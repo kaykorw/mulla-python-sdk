@@ -1,13 +1,3 @@
-"""Typed request parameters and phone number helpers.
-
-Parameters are plain dicts with the API's own snake_case field names. The ``TypedDict`` classes
-below only exist so your editor and type checker know every field::
-
-    client.charges.initiate({"provider": "MTN_RW", "amount": 1500, "phone_number": "0788123456"})
-
-Every ``phone_number`` parameter is normalised to the ``+250...`` format the API requires.
-"""
-
 from __future__ import annotations
 
 import re
@@ -25,12 +15,7 @@ _SEPARATORS = re.compile(r"[\s().-]")
 
 
 def normalize_phone_number(phone: str) -> str:
-    """Returns the phone number in the ``+250XXXXXXXXX`` form the API requires.
-
-    ``0788 123 456``, ``788123456``, ``250788123456`` and ``+250 788-123-456`` all become
-    ``+250788123456``. Anything not recognisable as a Rwandan mobile number is returned trimmed, so
-    the API can report it.
-    """
+    """Converts Rwandan numbers to ``+250XXXXXXXXX``; anything else is returned trimmed so the API can reject it."""
     value = phone.strip()
     if value.startswith("+"):
         digits = _SEPARATORS.sub("", value[1:])
@@ -48,12 +33,10 @@ def normalize_phone_number(phone: str) -> str:
 
 
 def is_rwandan_mobile_number(phone: str) -> bool:
-    """``True`` for MTN (078/079) and Airtel (072/073) numbers, in any common format."""
     return re.fullmatch(r"\+2507[2389]\d{7}", normalize_phone_number(phone)) is not None
 
 
 def provider_for_phone_number(phone: str) -> Provider | None:
-    """The network a Rwandan number belongs to: 078/079 are MTN, 072/073 are Airtel."""
     normalised = normalize_phone_number(phone)
     if not is_rwandan_mobile_number(normalised):
         return None
@@ -73,7 +56,6 @@ def prepare(
     required: Iterable[str] = (),
     label: str = "params",
 ) -> dict[str, Any]:
-    """Copies, checks required fields and normalises phone numbers. Raises before any request."""
     if params is None:
         params = {}
     if not isinstance(params, Mapping):
@@ -107,7 +89,7 @@ class _InitiateChargeRequired(TypedDict):
 
 
 class InitiateChargeParams(_InitiateChargeRequired, _ChargeFields, total=False):
-    """``charges.initiate``: prompt the customer's phone directly."""
+    pass
 
 
 class _CreateCheckoutRequired(TypedDict):
@@ -117,7 +99,7 @@ class _CreateCheckoutRequired(TypedDict):
 
 
 class CreateCheckoutParams(_CreateCheckoutRequired, _ChargeFields, total=False):
-    """``charges.create_checkout``: a hosted Mulla page where the customer picks a network."""
+    pass
 
 
 class ListFilters(TypedDict, total=False):

@@ -1,9 +1,3 @@
-"""Adapter: the SDK talks to a small ``Transport`` interface; httpx is plugged in behind it.
-
-Implement ``Transport`` (or ``AsyncTransport``) yourself to use another HTTP client, or use
-``mulla.testing.FakeTransport`` in tests.
-"""
-
 from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
@@ -89,8 +83,6 @@ class HttpxTransport:
 
 
 class AsyncHttpxTransport:
-    """Default async transport, on ``httpx.AsyncClient``."""
-
     def __init__(
         self,
         *,
@@ -105,7 +97,6 @@ class AsyncHttpxTransport:
 
     @property
     def _client(self) -> httpx.AsyncClient:
-        # Created on first use: building an SSL context is slow, and many clients never send.
         if self._client_instance is None:
             self._client_instance = httpx.AsyncClient(follow_redirects=False, verify=True)
         return self._client_instance

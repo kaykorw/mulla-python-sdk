@@ -149,15 +149,12 @@ class _InvoiceCalls:
         )
 
     def events_url(self, invoice_id: str) -> str:
-        """Server-Sent Events URL streaming this invoice's payment status (public, no key needed)."""
         config: Any = getattr(self, "_config")  # noqa: B009
         base: str = config.base_url
         return f"{base}/invoice/{path_id(invoice_id, 'invoice id')}/events"
 
 
 class InvoicesService(_InvoiceCalls, SyncService):
-    """Invoices your customers can pay by mobile money."""
-
     def create(
         self,
         params: CreateInvoiceParams | None = None,
@@ -195,7 +192,6 @@ class InvoicesService(_InvoiceCalls, SyncService):
     def update_status(
         self, invoice_id: str, status: InvoiceStatus | str, *, options: RequestOptionsInput = None
     ) -> Invoice:
-        """Sets the status to ``ISSUED``, ``CANCELLED`` or ``OVERDUE``."""
         return self._run(self._update_status(invoice_id, status, options))
 
     def list_payments(
@@ -209,7 +205,6 @@ class InvoicesService(_InvoiceCalls, SyncService):
         return self._run(self._retrieve_payment(invoice_id, transaction_id, options))
 
     def retrieve_public(self, invoice_id: str, *, options: RequestOptionsInput = None) -> Invoice:
-        """The invoice as the paying customer sees it."""
         return self._run(self._retrieve_public(invoice_id, options))
 
     def pay(
@@ -221,7 +216,6 @@ class InvoicesService(_InvoiceCalls, SyncService):
         notes: str | None = None,
         options: RequestOptionsInput = None,
     ) -> PaymentInitiation:
-        """Sends the payment prompt for an invoice to the customer's phone."""
         return self._run(self._pay(invoice_id, provider, phone_number, notes, options))
 
 

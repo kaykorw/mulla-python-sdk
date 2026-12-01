@@ -1,10 +1,5 @@
-"""Chain of Responsibility: every request passes through a pipeline of middleware.
-
-Order (outermost first): ClientContext -> Auth -> Idempotency -> Retry -> your middleware -> Logging
--> transport. Idempotency sits outside Retry, so every retry of a write reuses the same key.
-
-Your own middleware is either an object with ``handle(request, next)`` (and ``handle_async`` for the
-async client) or a plain function ``(request, next) -> Response`` (``async def`` for the async client).
+"""Order: ClientContext -> Auth -> Idempotency -> Retry -> user middleware -> Logging -> transport.
+Idempotency sits outside Retry so every retry of a write reuses the same key.
 """
 
 from __future__ import annotations
@@ -41,8 +36,6 @@ MiddlewareLike = Union[Middleware, AsyncMiddleware, Callable[..., Any]]
 
 
 class _BaseMiddleware:
-    """Built-in middleware only change the request; one ``prepare`` serves sync and async."""
-
     def prepare(self, request: Request) -> Request:
         return request
 
@@ -88,8 +81,6 @@ class AuthMiddleware(_BaseMiddleware):
 
 
 class IdempotencyMiddleware(_BaseMiddleware):
-    """Gives every POST an ``x-idempotency-key`` (UUID v4) when the caller did not pass one."""
-
     def prepare(self, request: Request) -> Request:
         if request.method == "POST" and not request.has_header("x-idempotency-key"):
             return request.with_header("x-idempotency-key", uuid_v4())

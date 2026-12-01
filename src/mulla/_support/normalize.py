@@ -14,12 +14,10 @@ _TOKEN_QUERY = re.compile(r"([?&](?:token)=)[^&#]*")
 
 
 def redact_url(url: str) -> str:
-    """Hides checkout session tokens in URLs before they reach a log."""
     return _TOKEN_QUERY.sub(r"\1***", url)
 
 
 def to_wire(value: Any) -> Any:
-    """Normalises a request body: drops ``None``, enums to values, dates to ISO-8601, recursively."""
     if isinstance(value, Enum):
         return value.value
     if isinstance(value, datetime):
@@ -36,7 +34,6 @@ def to_wire(value: Any) -> Any:
 
 
 def query_string(params: Mapping[str, Any] | None) -> str:
-    """RFC 3986 query string. ``None`` dropped, booleans as ``true``/``false``, enums as values."""
     if not params:
         return ""
     parts: list[str] = []
@@ -56,7 +53,6 @@ def query_string(params: Mapping[str, Any] | None) -> str:
 
 
 def path_id(value: str, label: str = "id") -> str:
-    """URL-encodes an id after checking it is not empty or a path segment like ``..``."""
     if not isinstance(value, str) or value.strip() == "":
         raise InvalidArgumentError(f"The {label} cannot be empty.")
     if value in (".", ".."):

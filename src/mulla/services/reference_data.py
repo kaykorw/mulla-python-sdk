@@ -41,8 +41,6 @@ class _ReferenceCalls:
 
 
 class ReferenceDataService(_ReferenceCalls, SyncService):
-    """Banks, countries, currencies and API key scopes."""
-
     def banks(
         self,
         filters: Mapping[str, Any] | None = None,

@@ -48,8 +48,6 @@ class _ChargeCalls:
 
 
 class ChargesService(_ChargeCalls, SyncService):
-    """Collect money from a customer's mobile money wallet."""
-
     def initiate(
         self,
         params: InitiateChargeParams | None = None,
@@ -58,8 +56,6 @@ class ChargesService(_ChargeCalls, SyncService):
         options: RequestOptionsInput = None,
         **fields: Any,
     ) -> Charge:
-        """Sends a payment prompt to the customer's phone. The charge starts ``PENDING``:
-        wait for the ``charge.success`` webhook, or call :meth:`wait_for_final_status`."""
         return self._run(self._initiate(params, fields, options))
 
     def create_checkout(
@@ -70,7 +66,6 @@ class ChargesService(_ChargeCalls, SyncService):
         options: RequestOptionsInput = None,
         **fields: Any,
     ) -> CheckoutSession:
-        """Creates a hosted checkout session. Redirect the customer to ``session.checkout_url``."""
         return self._run(self._create_checkout(params, fields, options))
 
     def retrieve(self, charge_id: str, *, options: RequestOptionsInput = None) -> Charge:

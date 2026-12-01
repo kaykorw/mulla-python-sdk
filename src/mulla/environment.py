@@ -1,8 +1,3 @@
-"""Which Mulla server a key talks to.
-
-The key prefix decides: ``sk_test_`` keys use the sandbox, ``sk_live_`` keys use production.
-"""
-
 from __future__ import annotations
 
 import re
@@ -17,8 +12,6 @@ _KEY = re.compile(r"^sk_(live|test)_[A-Za-z0-9]+_")
 
 
 class Environment(str, Enum):
-    """``Environment.TEST`` (sandbox, no real money) or ``Environment.PRODUCTION`` (live)."""
-
     TEST = "test"
     PRODUCTION = "live"
 
@@ -42,8 +35,6 @@ class Environment(str, Enum):
 
 @runtime_checkable
 class EnvironmentResolver(Protocol):
-    """Strategy: turns an environment (and an optional configured URL) into the versioned API base URL."""
-
     def resolve_base_url(self, environment: Environment, configured_base_url: str | None) -> str: ...
 
 
@@ -55,8 +46,6 @@ def _is_local_host(host: str) -> bool:
 
 
 class DefaultEnvironmentResolver:
-    """Official hosts per environment. A configured ``base_url`` wins, but must be HTTPS (HTTP only locally)."""
-
     API_VERSION = "v1"
     OFFICIAL_BASE_URLS: Mapping[str, str] = {
         "live": "https://core.mulla.app/gateway",
@@ -102,6 +91,5 @@ class DefaultEnvironmentResolver:
 
     @classmethod
     def with_version(cls, url: str) -> str:
-        """Accepts ``https://host/gateway`` or ``https://host/gateway/v1``; returns the versioned form."""
         url = url.rstrip("/")
         return url if re.search(r"/v\d+$", url) else f"{url}/{cls.API_VERSION}"

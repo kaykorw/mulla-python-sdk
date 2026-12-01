@@ -17,7 +17,6 @@ def _format(raw: bytes) -> str:
 
 
 def uuid_v4() -> str:
-    """Random RFC 4122 version-4 UUID."""
     return _format(os.urandom(16))
 
 

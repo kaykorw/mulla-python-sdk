@@ -19,13 +19,6 @@ def _scalar(value: Any) -> str | None:
 
 @dataclass(frozen=True)
 class Event:
-    """A verified webhook event.
-
-    - ``type``: ``"charge.success"``; ``event_type``: the enum (``None`` for unknown future events).
-    - ``id``: unique event id. Store it to ignore duplicate deliveries.
-    - ``data``: the raw payload data; ``object_id()`` is the charge / payout / invoice concerned.
-    """
-
     id: str
     type: str
     data: dict[str, Any] = field(default_factory=dict)
@@ -59,7 +52,6 @@ class Event:
         return self.type.startswith("invoice.")
 
     def object_id(self) -> str | None:
-        """Id of the charge, payout or invoice the event is about."""
         for key in ("charge", "payout", "invoice"):
             value = self.data.get(key)
             if isinstance(value, Mapping):
@@ -95,7 +87,6 @@ class Event:
         return int(number) if number.is_integer() else number
 
     def metadata(self) -> dict[str, Any] | None:
-        """Your metadata from the original charge/payout, when the server includes it."""
         value = self.data.get("metadata")
         return dict(value) if isinstance(value, Mapping) else None
 

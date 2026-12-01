@@ -1,13 +1,3 @@
-"""Official Python SDK for Mulla: MTN MoMo and Airtel Money payments in Rwanda.
-
-::
-
-    from mulla import MullaClient
-
-    mulla = MullaClient("sk_test_...")
-    charge = mulla.charges.initiate(provider="MTN_RW", amount=1500, phone_number="0788123456")
-"""
-
 from __future__ import annotations
 
 from ._client import AsyncMullaClient, MullaClient

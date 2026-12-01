@@ -14,14 +14,6 @@ _ALLOWED = ("idempotency_key", "lang", "timeout", "headers")
 
 @dataclass(frozen=True)
 class RequestOptions:
-    """Per-request options. Every service method takes them as ``options=``.
-
-    - ``idempotency_key``: your own UUID, so re-sending a payment can never charge twice.
-    - ``lang``: language of the customer-facing messages (``en``, ``fr``, ``rw``, ``sw``).
-    - ``timeout``: seconds, overrides the client's ``timeout``.
-    - ``headers``: extra HTTP headers.
-    """
-
     idempotency_key: str | None = None
     lang: Language | str | None = None
     timeout: float | None = None

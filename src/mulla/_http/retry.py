@@ -14,8 +14,6 @@ RETRYABLE_WRITE_STATUSES = frozenset({429, 503})
 
 @runtime_checkable
 class RetryStrategy(Protocol):
-    """Strategy: decides whether a failed attempt is retried, and how long to wait first."""
-
     def should_retry(
         self,
         request: Request,
@@ -39,14 +37,7 @@ def _retry_after(response: Response | None) -> float | None:
 
 
 class ExponentialBackoff:
-    """Default retry rules, identical in every Mulla SDK.
-
-    - Reads (GET/HEAD/OPTIONS): retried on connection errors and 408, 429, 500, 502, 503, 504.
-    - Writes: retried on 429 and 503, or a connection error that certainly never reached Mulla.
-      Writes keep their idempotency key across retries, so they can never charge twice.
-    - Wait: the ``Retry-After`` header if numeric, else ``min(max_delay, base_delay * 2**(attempt-1))``
-      with 50-100 % jitter. A ``Retry-After`` longer than ``max_delay`` is not retried.
-    """
+    """Default retry rules. They must stay identical in every Mulla SDK."""
 
     def __init__(
         self,

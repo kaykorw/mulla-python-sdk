@@ -1,10 +1,3 @@
-"""Enums for every closed set of values the Mulla API uses.
-
-All of them are ``str`` enums, so ``ChargeStatus.SUCCESSFUL == "SUCCESSFUL"`` and they can be sent
-anywhere a plain string is accepted. Models map unknown server values to ``None`` (the original stays
-in ``model.raw``), so a new server status never breaks an old SDK version.
-"""
-
 from __future__ import annotations
 
 from enum import Enum
@@ -19,7 +12,6 @@ class _StrEnum(str, Enum):
 
     @classmethod
     def try_from(cls: type[_E], value: object) -> _E | None:
-        """The member for ``value``, or ``None`` when it is not a known value."""
         if isinstance(value, cls):
             return value
         if isinstance(value, str):
@@ -31,8 +23,6 @@ class _StrEnum(str, Enum):
 
 
 class _Status(_StrEnum):
-    """Status enum with ``is_final()`` / ``is_successful()`` helpers."""
-
     def is_final(self) -> bool:
         return self.value in _FINAL.get(type(self).__name__, ())
 

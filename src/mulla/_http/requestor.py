@@ -99,8 +99,6 @@ def _platform() -> str:
 
 
 class ApiRequestor(_BaseRequestor):
-    """Sends requests through the middleware pipeline and turns error responses into exceptions."""
-
     def __init__(self, config: MullaConfig) -> None:
         super().__init__(config)
         transport = config.transport

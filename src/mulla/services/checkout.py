@@ -50,7 +50,6 @@ class _CheckoutCalls:
         )
 
     def events_url(self, session_id: str, token: str) -> str:
-        """Server-Sent Events URL that streams this session's status changes (for browsers/apps)."""
         config: Any = getattr(self, "_config")  # noqa: B009
         base: str = config.base_url
         path = f"checkout/{path_id(session_id, 'checkout session id')}/events"
@@ -58,8 +57,6 @@ class _CheckoutCalls:
 
 
 class CheckoutService(_CheckoutCalls, SyncService):
-    """Hosted checkout sessions, as seen by the paying customer (needs the session token)."""
-
     def retrieve(
         self, session_id: str, token: str, *, options: RequestOptionsInput = None
     ) -> CheckoutSession:

@@ -149,8 +149,6 @@ def user_agent(app_info: str | None) -> str:
 
 @dataclass(frozen=True)
 class MullaConfig:
-    """The validated client configuration. Build it through ``MullaClient(...)``."""
-
     api_key: str = field(repr=False)
     environment: Environment
     base_url: str

@@ -21,10 +21,7 @@ def _check_header(name: str, value: str) -> None:
 
 @dataclass(frozen=True)
 class Request:
-    """An outgoing HTTP request. Immutable: middleware returns changed copies.
-
-    Header names are always lower-case.
-    """
+    """Immutable: middleware returns changed copies. Header names are lower-case."""
 
     method: str
     url: str
@@ -60,7 +57,6 @@ class Request:
         return replace(self, attributes=attributes)
 
     def json(self) -> Any:
-        """The decoded JSON body, or ``None``."""
         if not self.body:
             return None
         return json.loads(self.body.decode("utf-8"))

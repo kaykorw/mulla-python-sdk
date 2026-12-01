@@ -13,10 +13,7 @@ Payload = Union[bytes, bytearray, memoryview, str]
 
 
 def normalize_headers(headers: HeadersLike) -> dict[str, str]:
-    """Lower-cases header names; accepts dicts, Werkzeug/Starlette/Django header objects, or pairs.
-
-    A bare string is treated as the ``x-webhook-signature`` value.
-    """
+    """A bare string is treated as the ``x-webhook-signature`` value."""
     if headers is None:
         return {}
     if isinstance(headers, str):
@@ -47,13 +44,6 @@ def _raw(payload: Payload) -> bytes:
 
 
 class Webhook:
-    """Verifies webhook signatures and parses events.
-
-    ::
-
-        event = client.webhooks().construct_event(request.body, request.headers)
-    """
-
     def __init__(
         self,
         secret: str,
@@ -75,10 +65,6 @@ class Webhook:
         return "Webhook(secret='****')"
 
     def construct_event(self, payload: Payload, headers: HeadersLike) -> Event:
-        """Verifies the signature and returns the :class:`Event`.
-
-        Raises :class:`~mulla.errors.SignatureVerificationError` (answer HTTP 400) when invalid.
-        """
         raw = _raw(payload)
         normalised = normalize_headers(headers)
         self.verify(raw, normalised)
@@ -107,12 +93,10 @@ class Webhook:
     def construct(
         cls, payload: Payload, headers: HeadersLike, secret: str, tolerance_seconds: int = 300
     ) -> Event:
-        """One-shot form: ``Webhook.construct(body, headers, secret)``."""
         return cls(secret, tolerance_seconds).construct_event(payload, headers)
 
 
 def construct_event(
     payload: Payload, headers: HeadersLike, secret: str, tolerance_seconds: int = 300
 ) -> Event:
-    """``mulla.webhooks.construct_event(body, headers, secret)``: verify and parse in one call."""
     return Webhook(secret, tolerance_seconds).construct_event(payload, headers)

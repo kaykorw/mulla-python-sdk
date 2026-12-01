@@ -1,5 +1,3 @@
-"""Facade: ``MullaClient`` is the single entry point. Services are created lazily on first use."""
-
 from __future__ import annotations
 
 from collections.abc import Awaitable, Mapping, Sequence
@@ -63,7 +61,6 @@ class _ClientBase:
         return self.config.masked_api_key
 
     def webhooks(self, secret: str | None = None, *, tolerance_seconds: int = 300) -> Webhook:
-        """A webhook verifier. Uses ``webhook_secret`` from the client options when ``secret`` is omitted."""
         resolved = secret or self.config.webhook_secret
         if not resolved:
             raise InvalidArgumentError(
@@ -79,17 +76,7 @@ class _ClientBase:
 
 
 class MullaClient(_ClientBase):
-    """Synchronous client.
-
-    ::
-
-        from mulla import MullaClient
-
-        mulla = MullaClient("sk_test_...")
-        charge = mulla.charges.initiate(provider="MTN_RW", amount=1500, phone_number="0788123456")
-
-    The SDK never reads environment variables: pass ``os.environ["MULLA_SECRET_KEY"]`` yourself.
-    """
+    """The SDK never reads environment variables: pass the key explicitly."""
 
     def __init__(
         self,
@@ -163,16 +150,6 @@ class MullaClient(_ClientBase):
 
 
 class AsyncMullaClient(_ClientBase):
-    """Asynchronous client with the same API; every call is awaited.
-
-    ::
-
-        async with AsyncMullaClient("sk_test_...") as mulla:
-            charge = await mulla.charges.initiate(provider="MTN_RW", amount=1500, phone_number="0788123456")
-            async for invoice in await mulla.invoices.list():
-                ...
-    """
-
     def __init__(
         self,
         api_key: str | None = None,
